@@ -1,3 +1,11 @@
+# ─────────────────────────────────────────────────────────────
+# 코드 작성 구분 표기 (최종 과제 보고서 제출용)
+#  · [직접] 시작/끝      : 학생이 직접 작성한 코드
+#  · [AI: 도구명] 시작/끝 : AI를 활용해 작성한 코드 (필요 시 [학생 수정]에 수정·검증 내용 표기)
+#  · [외부] 시작/끝      : 외부에서 인용한 코드 (이 파일에는 없음)
+# ─────────────────────────────────────────────────────────────
+
+# [AI: Claude] 시작 - main.py 앞부분: 설정값·도우미 함수·ScoreState·Game 초기화 (화면에 나오는 한글 문구는 직접 작성)
 from pathlib import Path
 import os
 import importlib
@@ -5,9 +13,6 @@ import json
 import pygame
 from ui_skin import UISkin, draw_text_outlined, draw_next_arrow, load_affection_faces
 
-# ──────────────────────────────────────────────
-# 1. 기본 설정값
-# ──────────────────────────────────────────────
 ROOT = Path(__file__).resolve().parent
 ASSETS = ROOT / "assets"
 SAVE_FILE = ROOT / "save.json"
@@ -20,14 +25,10 @@ GOLD = (241, 209, 157)
 CREAM = (251, 248, 241)
 MUTED = (174, 184, 204)
 
-# 진행할 전체 주차 목록 (순서대로 week{N}.py 파일의 Week{N} 클래스를 실행)
 WEEK_LIST = [0, 1, 2, 4, 6, 8, 9, 11, 15, 16]
 MAX_WEEK = WEEK_LIST[-1] + 1
 
 
-# ──────────────────────────────────────────────
-# 2. 도우미 함수
-# ──────────────────────────────────────────────
 def find_korean_font():
     for name in ("malgungothic", "malgun gothic", "nanumgothic", "notosanscjkkr", "applegothic"):
         font = pygame.font.match_font(name)
@@ -68,9 +69,6 @@ def wrap_text(text, font, max_width):
     return lines
 
 
-# ──────────────────────────────────────────────
-# 3. 게임 상태 및 저장 관리 (기존 ScoreState 유지)
-# ──────────────────────────────────────────────
 class ScoreState:
     def __init__(self, game):
         self.game = game
@@ -102,9 +100,6 @@ class ScoreState:
         self.game.set_progress(self.game.current_week + 1)
 
 
-# ──────────────────────────────────────────────
-# 4. 게임 본체 클래스
-# ──────────────────────────────────────────────
 class Game:
     def __init__(self):
         pygame.init()
@@ -112,10 +107,12 @@ class Game:
         pygame.mixer.music.set_volume(0.35)
         pygame.mixer.music.play(-1)
         pygame.display.set_caption("웅교수님의 낙제생이 되었다")
-        # SCALED: 창 크기가 바뀌어도 화면 비율 유지 / RESIZABLE: 창 크기 조절, 초록 버튼(전체화면) 허용
         self.screen = pygame.display.set_mode((W, H), pygame.SCALED | pygame.RESIZABLE)
         self.clock = pygame.time.Clock()
+        # [AI] 끝
 
+        # [AI: Claude] 시작 - 글꼴 파일 찾기 및 글자 크기 설정(fonts)
+        # [학생 수정] 글자 크기를 화면에 맞게 직접 수정함
         font_path = find_korean_font()
         self.fonts = {
             "small": pygame.font.Font(font_path, 21),
@@ -124,15 +121,17 @@ class Game:
             "large": pygame.font.Font(font_path, 40),
             "hud": pygame.font.Font(font_path, 15),
         }
+        # [AI] 끝
+        # [AI: Claude] 시작 - main.py 나머지: 주차 불러오기·화면 그리기·메인 루프 (화면에 나오는 한글 문구는 직접 작성)
         self.skin = UISkin()
         self.affection_faces = load_affection_faces(ASSETS)
         self.hud_value = None
 
         self.title_art = self.load_image("title.jpg", (W, H))
 
-        self.mode = "title"  # title | week_story | week_game | ending
+        self.mode = "title"
         self.events = {}
-        self.professor_affection = 40   # 시작 호감도
+        self.professor_affection = 40
         self.next_week = self.load_progress()
         self.score_state = ScoreState(self)
 
@@ -154,7 +153,6 @@ class Game:
             "ending_back": pygame.Rect(490, 455, 300, 66),
         }
 
-    # ── 저장 / 불러오기 ──
     def load_progress(self):
         try:
             data = json.loads(SAVE_FILE.read_text(encoding="utf-8"))
@@ -187,7 +185,7 @@ class Game:
     def reset_game(self):
         self.next_week = 0
         self.events = {}
-        self.professor_affection = 40   # 시작 호감도
+        self.professor_affection = 40
         self.hud_value = None
         self.current_week = 0
         self.active_week = None
@@ -206,7 +204,6 @@ class Game:
     def button(self, key, title, mouse, primary=False):
         self.skin.draw_button(self.screen, self.buttons[key], title, self.fonts["medium"], mouse, primary)
 
-    # ── 주차 탐색 및 로딩 ──
     def playable_week(self):
         return next((w for w in WEEK_LIST if w >= self.next_week), None)
 
@@ -220,7 +217,6 @@ class Game:
     def start_week(self, week):
         if week == 1:
             pygame.mixer.music.fadeout(800)
-        """week{N}.py 파일에서 Week{N} 클래스를 동적으로 불러와 실행한다."""
         self.current_week = week
         module_name = f"week{week}"
         class_name = f"Week{week}"
@@ -239,7 +235,6 @@ class Game:
                 self.active_week = week_class(self.score_state, self.load_image, (W, ART_H), TYPE_INTERVAL_MS)
                 self.mode = "week_story"
             else:
-                # 독립형 미니게임: 인자 형태에 따라 유연하게 생성
                 try:
                     self.active_week = week_class(self.score_state, self.fonts, self.load_image)
                 except TypeError:
@@ -254,7 +249,6 @@ class Game:
             self.mode = "title"
 
     def week_completed(self):
-        """현재 주차가 'complete'를 반환했을 때 호출된다."""
         if self.replay_story:
             self.replay_story = False
             self.mode = "title"
@@ -268,11 +262,9 @@ class Game:
         self.start_next()
 
     def week_game_over(self):
-        """11주차 폐강 엔딩에서 '여기서 마치기'를 골랐을 때: 남은 주차를 건너뛰고 엔딩으로."""
         self.set_progress(MAX_WEEK)
         self.mode = "ending"
 
-    # ── 화면 그리기 ──
     def draw_title(self, mouse):
         self.screen.blit(self.title_art, (0, 0))
         if self.next_week >= 1 and self.playable_week() is None:
@@ -315,7 +307,6 @@ class Game:
         self.skin.draw_panel(self.screen, (28, 24, 135, 46), radius=10)
         draw_text(self.screen, self.fonts["medium"], f"{self.current_week}주차", (95, 45), GOLD, center=True)
 
-        # 0주차가 아닐 때만 우측 상단 호감도 HUD 표시
         if self.current_week > 0:
             self.draw_affection_hud()
 
@@ -383,8 +374,7 @@ class Game:
             self.draw_story_week(self.active_week, mouse)
         elif self.mode == "week_game":
             self.active_week.draw(self.screen)
-            if self.current_week > 1:  # 1주차 수강신청 제외하고 독립형 게임에도 HUD 표시
-    # 8주차·15주차 시험 푸는 중에는 숨기고, 나머지는 항상 오른쪽 위 끝에
+            if self.current_week > 1:
                 phase = getattr(self.active_week, "phase", "")
                 if phase not in ("exam", "exam_title", "exam_play"):
                     self.draw_affection_hud(topright=(1252, 20))
@@ -392,7 +382,6 @@ class Game:
             self.draw_ending(mouse)
         pygame.display.flip()
 
-    # ── 메인 루프 ──
     def run(self):
         running = True
         while running:
@@ -403,7 +392,6 @@ class Game:
                     running = False
                     continue
 
-                # 전체화면 켜기/끄기: F11, 또는 ⌘+F(Mac) / Ctrl+F(Windows)
                 if event.type == pygame.KEYDOWN and (
                     event.key == pygame.K_F11
                     or (event.key == pygame.K_f and event.mod & (pygame.KMOD_META | pygame.KMOD_CTRL))
@@ -420,7 +408,7 @@ class Game:
 
                 if self.mode == "week_game":
                     if event.type == pygame.KEYDOWN and event.key == pygame.K_ESCAPE:
-                        pygame.mixer.music.stop()   # 미니게임 음악이 타이틀까지 따라오지 않게
+                        pygame.mixer.music.stop()
                         self.mode = "title"
                     else:
                         result = self.active_week.handle_event(event)
@@ -477,3 +465,4 @@ class Game:
 
 if __name__ == "__main__":
     Game().run()
+    # [AI] 끝

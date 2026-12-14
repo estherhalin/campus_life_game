@@ -1,5 +1,5 @@
+# [직접] 시작 - 스토리 모드 설정(MODE)·제목(TITLE)·인트로 대사 5장면(SCENES) 전체
 import pygame
-
 MODE = "story"
 TITLE = "새 학기의 시작"
 
@@ -30,8 +30,10 @@ SCENES = (
         ("내레이션", "그리고 마침내, 운명의 수강신청 날이 다가왔다."),
     ),
 )
+# [직접] 끝
 
 
+# [AI: 도구명] 시작 - Week0 클래스: 대사 진행·타이핑 시간 계산·키/마우스 입력 처리
 class Week0:
     def __init__(self, state, load_image, art_size, type_interval):
         self.state = state
@@ -76,3 +78,4 @@ class Week0:
 
     def draw_prompt(self, screen, fonts, mouse, panel, text, button):
         pass
+        # [AI] 끝

@@ -1,3 +1,4 @@
+# [AI: Claude] 시작 - 라이브러리 불러오기·색상 상수
 import random
 from pathlib import Path
 import pygame
@@ -17,19 +18,19 @@ TEAL = (105, 205, 178)
 ORANGE = (255, 178, 102)
 RED = (250, 120, 120)
 DARK = (23, 29, 49)
+# [AI] 끝
 
-# ──────────────────────────────────────────────
-# 난이도 설정 (숫자만 바꿔도 난이도가 달라져요)
-# ──────────────────────────────────────────────
-TIME_LIMIT_MS = 12000        # 제한 시간 (보안문자 입력 시간 포함)
-WRONG_COURSE_PENALTY_MS = 3000   # 다른 강의를 신청했을 때 깎이는 시간
-WRONG_CAPTCHA_PENALTY_MS = 1500  # 보안문자를 틀렸을 때 깎이는 시간
-TARGET_FILL_RANGE = (8.0, 9.5)   # 웅교수님 강의가 마감되기까지 걸리는 시간(초) - 매 판 랜덤
-SPEED_JITTER = (0.85, 1.15)      # 다른 강의들의 신청 속도 변동 폭
-CAPTCHA_LENGTH = 4               # 보안문자 자릿수
+# [AI: Claude] 시작 - 난이도 설정 변수(제한 시간·감점·마감 시간 범위 등)
+# [학생 수정] 난이도 조절을 위해 과목이 마감되는 시간(TARGET_FILL_RANGE) 등 수치를 직접 수정함
+TIME_LIMIT_MS = 12000
+WRONG_COURSE_PENALTY_MS = 3000
+WRONG_CAPTCHA_PENALTY_MS = 1500
+TARGET_FILL_RANGE = (8.0, 9.5)
+SPEED_JITTER = (0.85, 1.15)
+CAPTCHA_LENGTH = 4
+# [AI] 끝
 
-# (강의명, 담당교수, 강의코드, 시작 신청 인원, 정원, 초당 신청 증가량)
-# 같은 이름의 강의, 같은 교수님의 다른 강의가 섞여 있어서 '강의명 + 교수님'을 둘 다 확인해야 해요.
+# [직접] 시작 - 수강 과목 목록(COURSES)과 정답 과목 번호(TARGET): 과목명·교수명·강의코드 직접 작성, 신청 속도 수치는 난이도에 맞춰 직접 조정
 COURSES = [
     ("컴퓨터개론", "김OO", "CS101", 0, 40, 4.5),
     ("웹프로그래밍", "박OO", "CS220", 0, 30, 4.5),
@@ -37,17 +38,18 @@ COURSES = [
     ("인공지능 입문", "정OO", "CS305", 0, 45, 5.8),
     ("자료구조", "김OO", "CS345", 0, 40, 5.6),
     ("웹디자인", "박OO", "EM456", 0, 40, 5.1),
-    ("파이썬 응용", "최웅", "CS130", 0, 40, 5.0),   # ← 진짜 목표 (속도는 reset에서 다시 정함)
+    ("파이썬 응용", "최웅", "CS130", 0, 40, 5.0),
     ("선형대수", "노OO", "ES539", 0, 40, 4.0),
     ("정보보호", "윤OO", "EY531", 0, 45, 4.5),
-    ("파이썬 응용", "정OO", "CS132", 0, 40, 5.0),   # 함정: 이름은 같지만 교수님이 달라요
-    ("파이썬 기초", "최웅", "CS110", 0, 40, 6.0),   # 함정: 교수님은 같지만 강의가 달라요
+    ("파이썬 응용", "정OO", "CS132", 0, 40, 5.0),
+    ("파이썬 기초", "최웅", "CS110", 0, 40, 6.0),
 ]
 
-# 0부터 세므로 7번째 과목인 '파이썬 응용(최웅)'의 인덱스는 6입니다.
 TARGET = 6
+# [직접] 끝
 
 
+# [AI: Claude] 시작 - 글씨 출력(write)·색 보간(lerp_color) 도우미 함수
 def write(screen, font, text, x, y, color=WHITE, center=False, midleft=False):
     image = font.render(str(text), True, color)
     if center:
@@ -62,13 +64,11 @@ def write(screen, font, text, x, y, color=WHITE, center=False, midleft=False):
 def lerp_color(a, b, t):
     t = max(0.0, min(1.0, t))
     return tuple(int(a[i] + (b[i] - a[i]) * t) for i in range(3))
+    # [AI] 끝
 
 
+# [AI: Claude] 시작 - RegistrationGame 클래스: 화면 구성·효과음/BGM·상태 초기화(reset)
 class RegistrationGame:
-    """1주차 수강신청 게임 (난이도 상향판).
-
-    진행 순서: 강의 찾기 → 선택 → '수강신청' 버튼(또는 Enter) → 보안문자 입력 → 성공!
-    """
 
     def __init__(self, fonts):
         self.fonts = fonts
@@ -78,13 +78,11 @@ class RegistrationGame:
         self.finish_button = pygame.Rect(460, 525, 360, 75)
         self.retry_button = pygame.Rect(460, 525, 360, 75)
 
-        # 11개 과목이 720px 화면에 모두 들어오도록 줄 간격을 줄였습니다.
         self.course_rects = [
             pygame.Rect(74, 198 + i * 37, 1132, 34)
             for i in range(len(COURSES))
         ]
 
-        # 배경은 한 번만 그려서 재사용 (매 프레임 그라데이션을 새로 만들지 않도록)
         self.bg = vertical_gradient((W, H), BG_TOP, BG_BOTTOM)
         self.header = vertical_gradient((W, 92), (52, 42, 92), (28, 30, 62))
         pygame.draw.line(self.header, GOLD, (0, 90), (W, 90), 3)
@@ -92,7 +90,7 @@ class RegistrationGame:
         self.audio_dir = Path(__file__).resolve().parent / "assets"
         self.beep = None
         try:
-            pygame.mixer.music.stop()  # 오프닝 BGM 종료
+            pygame.mixer.music.stop()
             self.beep = pygame.mixer.Sound(str(self.audio_dir / "countdown_beep.wav"))
             self.beep.set_volume(0.65)
         except (pygame.error, OSError) as error:
@@ -120,18 +118,14 @@ class RegistrationGame:
             if self.beep:
                 self.beep.stop()
 
-    # ──────────────────────────────────────────────
-    # 상태 초기화
-    # ──────────────────────────────────────────────
     def reset(self):
         self.stop_audio()
-        self.state = "ready"  # ready -> countdown -> playing -> success/timeout
-        self.selected = None  # 실제 COURSES 목록에서의 과목 번호
+        self.state = "ready"
+        self.selected = None
         self.countdown_ms = 3000
         self.remaining_ms = TIME_LIMIT_MS
         self.enrolled = [float(course[3]) for course in COURSES]
 
-        # 매 판마다 신청 속도를 조금씩 바꾸고, 웅교수님 강의의 마감 시간도 랜덤으로 정한다.
         self.speeds = [
             course[5] * random.uniform(*SPEED_JITTER) for course in COURSES
         ]
@@ -139,36 +133,36 @@ class RegistrationGame:
         self.speeds[TARGET] = COURSES[TARGET][4] / fill_time
 
         self.course_order = list(range(len(COURSES)))
-        random.shuffle(self.course_order)  # 재도전할 때마다 과목 순서 변경
+        random.shuffle(self.course_order)
 
-        self.captcha_code = None   # 보안문자가 떠 있으면 문자열, 아니면 None
+        self.captcha_code = None
         self.captcha_input = ""
         self.captcha_image = None
-        self.flash_ms = 0          # 실수했을 때 화면이 붉게 번쩍이는 시간
-        self.attempts = 0          # 틀린 횟수(결과 화면 표시용)
+        self.flash_ms = 0
+        self.attempts = 0
+        # [AI] 끝
 
+        # [직접] 시작 - 시작 안내 메시지·기본 실패 사유 문구
         self.message = "최웅 교수님의 '파이썬 응용' 강의를 찾아서 신청해!"
         self.message_color = MUTED
         self.fail_reason = "제한 시간이 끝났어!"
+        # [직접] 끝
 
-    # ──────────────────────────────────────────────
-    # 보안문자
-    # ──────────────────────────────────────────────
+    # [AI: Claude] 시작 - 보안문자 생성·그림 그리기, 감점(penalty) 처리
     def new_captcha(self):
         self.captcha_code = "".join(random.choice("0123456789") for _ in range(CAPTCHA_LENGTH))
         self.captcha_input = ""
         self.captcha_image = self.make_captcha_image(self.captcha_code)
 
     def make_captcha_image(self, code):
-        """숫자를 삐뚤빼뚤하게 그리고 방해선을 넣은 보안문자 그림을 만든다."""
         width, height = 272, 90
         surf = pygame.Surface((width, height))
         surf.fill((238, 233, 220))
-        for _ in range(60):  # 잡티
+        for _ in range(60):
             pygame.draw.circle(
                 surf, lerp_color((190, 185, 170), (225, 220, 205), random.random()),
                 (random.randint(0, width), random.randint(0, height)), random.randint(1, 3))
-        for _ in range(5):   # 뒤쪽 방해선
+        for _ in range(5):
             pygame.draw.line(
                 surf, (random.randint(150, 200), random.randint(150, 200), random.randint(150, 210)),
                 (random.randint(0, width), random.randint(0, height)),
@@ -181,7 +175,7 @@ class RegistrationGame:
             x = 24 + i * step + random.randint(-3, 3)
             y = height // 2 + random.randint(-7, 7) - glyph.get_height() // 2
             surf.blit(glyph, (x, y))
-        for _ in range(3):   # 앞쪽 방해선 (글자를 가로지름)
+        for _ in range(3):
             pygame.draw.line(
                 surf, (random.randint(60, 140), random.randint(60, 140), random.randint(80, 160)),
                 (0, random.randint(15, height - 15)),
@@ -189,9 +183,6 @@ class RegistrationGame:
         pygame.draw.rect(surf, (120, 112, 100), surf.get_rect(), 3)
         return surf
 
-    # ──────────────────────────────────────────────
-    # 입력 처리
-    # ──────────────────────────────────────────────
     def penalty(self, ms, message):
         self.remaining_ms = max(0, self.remaining_ms - ms)
         self.message = message
@@ -200,40 +191,59 @@ class RegistrationGame:
         self.attempts += 1
         if self.remaining_ms == 0:
             self.state = "timeout"
+            # [AI] 끝
+            # [직접] 시작 - 시간 종료 시 실패 사유 문구
             self.fail_reason = "제한 시간이 끝났어!"
+            # [직접] 끝
 
+    # [AI: Claude] 시작 - 수강신청 버튼 처리(try_apply)
     def try_apply(self):
-        """'수강신청' 버튼 / Enter."""
         if self.captcha_code is not None:
             return
         if self.selected is None:
+        # [AI] 끝
+            # [직접] 시작 - 강의를 선택하지 않았을 때 안내 메시지
             self.message = "먼저 신청할 강의를 선택해 줘!"
             self.message_color = ORANGE
+            # [직접] 끝
+        # [AI: Claude] 시작 - 수강신청 버튼 처리(try_apply)
         elif self.selected == TARGET:
             if self.enrolled[TARGET] >= COURSES[TARGET][4]:
                 self.state = "timeout"
+                # [AI] 끝
+                # [직접] 시작 - 이미 마감됐을 때 실패 사유 문구, 보안문자 입력 함수 작성과 안내 메시지
                 self.fail_reason = "웅교수님 강의가 이미 마감됐어!"
+
             else:
-                self.new_captcha()   # 맞는 강의라면 보안문자를 통과해야 신청이 끝난다
+                self.new_captcha()
                 self.message = "보안문자를 입력해! 숫자 4자리!"
                 self.message_color = GOLD
+                # [직접] 끝
+        # [직접] 시작 - 다른 강의를 골랐을 때 분기, 다른 강의 선택 시 3초 차감 메시지, 선택 해제
         else:
+
             self.penalty(WRONG_COURSE_PENALTY_MS, "다른 강의야! 3초가 차감됐어. 이름과 교수님을 다시 확인해!")
             self.selected = None
+            # [직접] 끝
+   
 
+    # [AI: Claude] 시작 - 보안문자 제출 확인(submit_captcha)
     def submit_captcha(self):
         if self.captcha_input == self.captcha_code:
             self.captcha_code = None
             self.state = "success"
+            # [AI] 끝
+            # [직접] 시작 - 수강신청 성공 메시지, 보안문자 오답 분기, 보안문자 오답 시 1.5초 차감 메시지, 오답 후 새 보안문자 생성
             self.message = "수강신청 성공! 웅교수님의 수업을 듣게 됐다!"
             self.message_color = GOLD
         elif self.state == "playing":
             self.penalty(WRONG_CAPTCHA_PENALTY_MS, "보안문자가 틀렸어! 1.5초 차감, 새 문자가 나왔어!")
             if self.state == "playing":
                 self.new_captcha()
+                # [직접] 끝
 
+    # [AI: Claude] 시작 - 이벤트(키보드·마우스) 처리(handle_event)
     def handle_event(self, event):
-        """메인에서 이벤트를 전달받습니다. 성공 후 완료하면 'complete'를 반환합니다."""
         if event.type == pygame.KEYDOWN:
             if self.state == "playing" and self.captcha_code is not None:
                 if event.key == pygame.K_BACKSPACE:
@@ -264,13 +274,17 @@ class RegistrationGame:
             self.begin_countdown()
         elif self.state == "playing":
             if self.captcha_code is not None:
-                return None  # 보안문자 창이 떠 있는 동안에는 키보드 입력만 받는다
+                return None
             for row_index, rect in enumerate(self.course_rects):
                 if rect.collidepoint(pos):
                     self.selected = self.course_order[row_index]
                     course = COURSES[self.selected]
+                    # [AI] 끝
+                    # [직접] 시작 - 강의 선택 시 표시되는 메시지
                     self.message = f"선택한 강의: {course[0]} / {course[1]}   (Enter 또는 수강신청 버튼)"
                     self.message_color = MUTED
+                    # [직접] 끝
+                    # [AI: Claude] 시작 - 이벤트(키보드·마우스) 처리(handle_event)
                     break
             if self.apply_button.collidepoint(pos):
                 self.try_apply()
@@ -279,10 +293,9 @@ class RegistrationGame:
         elif self.state == "success" and self.finish_button.collidepoint(pos):
             return "complete"
         return None
+        # [AI] 끝
 
-    # ──────────────────────────────────────────────
-    # 갱신
-    # ──────────────────────────────────────────────
+    # [AI: Claude] 시작 - 매 프레임 갱신(update): 카운트다운·남은 시간·신청 인원 증가
     def update(self, elapsed_ms):
         if self.flash_ms > 0:
             self.flash_ms = max(0, self.flash_ms - elapsed_ms)
@@ -301,7 +314,6 @@ class RegistrationGame:
         elif self.state == "playing":
             self.remaining_ms = max(0, self.remaining_ms - elapsed_ms)
 
-            # 신청 인원이 매 프레임 조금씩 증가하고, 정원에 도달하면 멈춥니다.
             elapsed_seconds = elapsed_ms / 1000.0
             for i, course in enumerate(COURSES):
                 capacity = course[4]
@@ -309,17 +321,21 @@ class RegistrationGame:
 
             if self.enrolled[TARGET] >= COURSES[TARGET][4]:
                 self.state = "timeout"
+                # [AI] 끝
+                # [직접] 시작 - 정원 마감 시 실패 사유 문구, 시간 종료 판정, 시간 종료 시 실패 사유 문구
                 self.fail_reason = "웅교수님 강의가 마감됐어!"
+
             elif self.remaining_ms == 0:
                 self.state = "timeout"
                 self.fail_reason = "제한 시간이 끝났어!"
+                # [직접] 끝
 
+        # [AI: Claude] 시작 - 갱신(update) 마무리: 음악 정지
         if self.state in ("success", "timeout") and pygame.mixer.get_init() and pygame.mixer.music.get_busy():
             pygame.mixer.music.stop()
+            # [AI] 끝
 
-    # ──────────────────────────────────────────────
-    # 그리기
-    # ──────────────────────────────────────────────
+    # [AI: Claude] 시작 - 화면 그리기(draw)·타이머 표시: 과목 목록·신청 현황 막대
     def draw(self, screen):
         f = self.fonts
         mouse = pygame.mouse.get_pos()
@@ -330,15 +346,18 @@ class RegistrationGame:
 
         write(screen, f["medium"], "개설 강좌 목록", 74, 108)
         self.draw_timer(screen)
+        # [AI] 끝
 
+        # [직접] 시작-수강신청 목록의 항목명 설정 및 텍스트 출력
         write(screen, f["small"], "강의명", 97, 166, MUTED)
         write(screen, f["small"], "담당교수", 625, 166, MUTED)
         write(screen, f["small"], "강의코드", 858, 166, MUTED)
         write(screen, f["small"], "신청 현황", 1050, 166, MUTED)
+        # [직접] 끝
 
+        # [AI: Claude] 시작 - 과목 목록 및 실시간 신청 현황 구현
         playing = self.state == "playing"
 
-        # 화면에 표시하는 순서는 섞지만, 실제 과목 정보와 정답 번호는 유지합니다.
         for row_index, course_index in enumerate(self.course_order):
             course, professor, code, _, capacity, _ = COURSES[course_index]
             rect = self.course_rects[row_index]
@@ -353,7 +372,6 @@ class RegistrationGame:
             pygame.draw.rect(screen, color, rect, border_radius=9)
             pygame.draw.rect(screen, GOLD if active else BORDER, rect, 2, border_radius=9)
 
-            # 신청 현황 막대: 차오를수록 초록 → 주황 → 빨강 (정답 과목도 똑같이 표시)
             bar = pygame.Rect(rect.x + 8, rect.bottom - 6, int((rect.w - 16) * ratio), 3)
             if bar.w > 0:
                 bar_color = lerp_color(TEAL, ORANGE, (ratio - 0.4) / 0.4) if ratio < 0.8 \
@@ -366,11 +384,15 @@ class RegistrationGame:
             write(screen, f["small"], code, rect.x + 785, cy, MUTED, midleft=True)
             write(screen, f["small"], quota, rect.x + 990, cy,
                   RED if full else (ORANGE if ratio >= 0.8 else TEAL), midleft=True)
+                  # [AI] 끝
 
+        # [직접] 시작 - 안내 메시지 및 수강신청 버튼 화면 출력
         write(screen, f["small"], self.message, 75, 646, self.message_color, midleft=True)
         self.skin.draw_button(screen, self.apply_button, "수강신청", f["medium"], mouse, primary=playing and self.selected is not None)
+        # [직접] 끝
 
-        if self.flash_ms > 0:  # 실수했을 때 화면 테두리가 붉게 번쩍
+        # [AI: Claude] 시작 - 오답 시 화면 효과 및 게임 상태별 화면 전환
+        if self.flash_ms > 0:
             flash = pygame.Surface((W, H), pygame.SRCALPHA)
             flash.fill((255, 60, 60, int(90 * self.flash_ms / 350)))
             screen.blit(flash, (0, 0))
@@ -380,9 +402,10 @@ class RegistrationGame:
 
         if self.state in ("ready", "countdown", "success", "timeout"):
             self.draw_overlay(screen, mouse)
+        # [AI] 끝
 
+    # [직접] 시작 - 남은 시간 계산, 시간 표시 및 감소 막대 구현
     def draw_timer(self, screen):
-        """오른쪽 위 남은 시간 + 헤더 아래 줄어드는 막대."""
         if self.state not in ("playing", "countdown"):
             return
         f = self.fonts
@@ -395,7 +418,9 @@ class RegistrationGame:
         pygame.draw.rect(screen, (30, 34, 60), (74, 148, W - 148, 6), border_radius=3)
         if bar_w > 0:
             pygame.draw.rect(screen, color, (74, 148, bar_w, 6), border_radius=3)
+    # [직접] 끝
 
+    # [AI: Claude] 시작 - 보안문자 입력창 배경 및 패널 구성
     def draw_captcha(self, screen):
         f = self.fonts
         shade = pygame.Surface((W, H), pygame.SRCALPHA)
@@ -404,10 +429,13 @@ class RegistrationGame:
         box = pygame.Rect(0, 0, 520, 330)
         box.center = (W // 2, 360)
         self.skin.draw_panel(screen, box)
+        # [AI] 끝
+        # [직접] 시작 - 보안문자 입력창 제목
         draw_text_outlined(screen, f["medium"], "보안문자 입력", (box.centerx, box.y + 42), GOLD, center=True)
+        # [직접] 끝
+        # [AI: Claude] 시작 - 보안문자 이미지 출력 및 숫자 입력 칸 구현
         screen.blit(self.captcha_image, self.captcha_image.get_rect(center=(box.centerx, box.y + 120)))
 
-        # 입력 칸 4개
         slot_w, gap = 56, 14
         total = CAPTCHA_LENGTH * slot_w + (CAPTCHA_LENGTH - 1) * gap
         x0 = box.centerx - total // 2
@@ -419,14 +447,21 @@ class RegistrationGame:
             pygame.draw.rect(screen, GOLD if (filled or current) else BORDER, slot, 2, border_radius=10)
             if filled:
                 write(screen, f["large"], self.captcha_input[i], slot.centerx, slot.centery, WHITE, center=True)
-        write(screen, f["small"], "숫자 4자리를 입력하세요  (Backspace: 지우기)", box.centerx, box.y + 288, MUTED, center=True)
+                 # [AI] 끝
 
+        # [직접] 시작 - 보안문자 입력 방법 안내 문구
+        write(screen, f["small"], "숫자 4자리를 입력하세요  (Backspace: 지우기)", box.centerx, box.y + 288, MUTED, center=True)
+        # [직접] 끝
+
+    # [AI: Claude] 시작 - 게임 상태별 화면의 배경 및 패널 구성
     def draw_overlay(self, screen, mouse):
         f = self.fonts
         shade = pygame.Surface((W, H), pygame.SRCALPHA)
         shade.fill((12, 16, 31, 206))
         screen.blit(shade, (0, 0))
         self.skin.draw_panel(screen, pygame.Rect(280, 216, 720, 400))
+        # [AI] 끝
+        # [직접] 시작 - 수강신청 시작 화면 및 게임 규칙 안내
 
         if self.state == "ready":
             draw_text_outlined(screen, f["large"], "운명의 수강신청", (640, 286), GOLD, center=True)
@@ -434,10 +469,16 @@ class RegistrationGame:
             write(screen, f["small"], "이름이 같은 강의, 같은 교수님의 다른 강의에 속지 마!", 640, 389, MUTED, center=True)
             write(screen, f["small"], "신청 후엔 보안문자까지 입력해야 해. 신청 인원은 계속 늘어나!", 640, 421, MUTED, center=True)
             self.skin.draw_button(screen, self.start_button, "수강신청 시작  ▶", f["body"], mouse, primary=True)
+        # [직접] 끝
+
+        # [직접] 시작 - 카운트다운 시간 및 시작 안내 출력
         elif self.state == "countdown":
             count = max(1, (self.countdown_ms + 999) // 1000)
             draw_text_outlined(screen, f["large"], "수강신청 시작까지", (640, 308), WHITE, center=True)
             draw_text_outlined(screen, self.count_font, str(count), (640, 454), GOLD, center=True, width=4)
+        # [직접] 끝
+
+        # [직접] 시작 - 수강신청 성공 화면 및 결과 출력
         elif self.state == "success":
             course, professor, code, _, capacity, _ = COURSES[TARGET]
             draw_text_outlined(screen, f["medium"], "수강신청 결과", (640, 253), GOLD, center=True)
@@ -453,10 +494,17 @@ class RegistrationGame:
             write(screen, f["small"], f"남은 시간 {self.remaining_ms / 1000:.1f}초  ·  실수 {self.attempts}회",
                   640, 508, MUTED, center=True)
             self.skin.draw_button(screen, self.finish_button, "다음 이야기로  ▶", f["body"], mouse, primary=True)
+        # [직접] 끝
+
+        # [직접] 시작 - 수강신청 실패 사유 출력 및 재도전 버튼 설정
         elif self.state == "timeout":
             draw_text_outlined(screen, f["large"], "수강신청 실패!", (640, 310), RED, center=True)
             write(screen, f["medium"], self.fail_reason, 640, 398, WHITE, center=True)
             self.skin.draw_button(screen, self.retry_button, "재도전  ▶", f["body"], mouse, primary=True)
+        # [직접] 끝
 
+
+# [직접] 시작 - 1주차 모드 설정 및 Week1 클래스 연결
 MODE = "game"
 Week1 = RegistrationGame
+# [직접] 끝
