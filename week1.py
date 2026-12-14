@@ -67,7 +67,7 @@ def lerp_color(a, b, t):
     # [AI] 끝
 
 
-# [AI: Claude] 시작 - RegistrationGame 클래스: 화면 구성·효과음/BGM·상태 초기화(reset)
+# [AI: Claude] 시작 - RegistrationGame 클래스 및 화면 구성, 효과음 초기 설정
 class RegistrationGame:
 
     def __init__(self, fonts):
@@ -96,7 +96,7 @@ class RegistrationGame:
         except (pygame.error, OSError) as error:
             print("[1주차 효과음]", error)
         self.reset()
-
+    # [직접] 시작 - 수강신청 시작 전 3초 카운트다운 설정 및 효과음 재생, 수강신청 미니게임 bgm 불러오기, 음량 설정 및 반복 재생
     def begin_countdown(self):
         self.state = "countdown"
         self.countdown_ms = 3000
@@ -111,6 +111,7 @@ class RegistrationGame:
             pygame.mixer.music.play(-1)
         except (pygame.error, OSError) as error:
             print("[1주차 BGM]", error)
+            # [직접] 끝
 
     def stop_audio(self):
         if pygame.mixer.get_init():

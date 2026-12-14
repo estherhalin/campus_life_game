@@ -17,10 +17,12 @@ DARK = (23, 29, 49)
 GOLD = (241, 209, 157)
 CREAM = (251, 248, 241)
 MUTED = (174, 184, 204)
-
+# [AI] 끝
+# [직접] 시작- 게임 진행 주차 설정
 WEEK_LIST = [0, 1, 2, 4, 6, 8, 9, 11, 15, 16]
 MAX_WEEK = WEEK_LIST[-1] + 1
-
+# [직접] 끝
+# [AI: Claude] 시작 - 한글 글꼴 탐색·패널 및 텍스트 출력·줄바꿈·ScoreState·Game 초기화
 
 def find_korean_font():
     for name in ("malgungothic", "malgun gothic", "nanumgothic", "notosanscjkkr", "applegothic"):
@@ -94,18 +96,20 @@ class ScoreState:
 
 
 class Game:
+    # [직접] 시작 - Pygame 초기화, 오프닝 BGM 재생 및 게임 제목 설정
     def __init__(self):
         pygame.init()
         pygame.mixer.music.load(str(ASSETS / "woong_opening_bgm.mp3"))
         pygame.mixer.music.set_volume(0.35)
         pygame.mixer.music.play(-1)
         pygame.display.set_caption("웅교수님의 낙제생이 되었다")
+        # [직접] 끝
+        # [AI: Claude] 시작 - 게임 화면 생성 및 프레임 관리 설정
         self.screen = pygame.display.set_mode((W, H), pygame.SCALED | pygame.RESIZABLE)
         self.clock = pygame.time.Clock()
         # [AI] 끝
 
-        # [AI: Claude] 시작 - 글꼴 파일 찾기 및 글자 크기 설정(fonts)
-        # [학생 수정] 글자 크기를 화면에 맞게 직접 수정함
+# [직접] 시작 - 한글 글꼴 및 용도별 글자 크기 설정, 공통 UI 적용, 교수님 표정 및 타이틀 이미지 불러오기, 초기 호감도와 게임 진행 상태 설정
         font_path = find_korean_font()
         self.fonts = {
             "small": pygame.font.Font(font_path, 21),
@@ -114,8 +118,7 @@ class Game:
             "large": pygame.font.Font(font_path, 40),
             "hud": pygame.font.Font(font_path, 15),
         }
-        # [AI] 끝
-        # [AI: Claude] 시작 - main.py 나머지: 주차 불러오기·화면 그리기·메인 루프 (화면에 나오는 한글 문구는 직접 작성)
+        
         self.skin = UISkin()
         self.affection_faces = load_affection_faces(ASSETS)
         self.hud_value = None
@@ -127,7 +130,8 @@ class Game:
         self.professor_affection = 40
         self.next_week = self.load_progress()
         self.score_state = ScoreState(self)
-
+        # [직접] 끝
+        # [AI: Claude] 시작 - 주차별 실행 상태 초기화, 버튼 영역 설정, 진행 기록 관리, 화면 구성 및 메인 루프
         self.active_week = None
         self.active_title = ""
         self.current_week = 0
@@ -257,7 +261,8 @@ class Game:
     def week_game_over(self):
         self.set_progress(MAX_WEEK)
         self.mode = "ending"
-
+    # [AI] 끝
+ # [직접] 시작 - 게임 시작 화면 구성 및 진행 상태에 따른 버튼 출력
     def draw_title(self, mouse):
         self.screen.blit(self.title_art, (0, 0))
         if self.next_week >= 1 and self.playable_week() is None:
@@ -274,6 +279,8 @@ class Game:
         if self.notice:
             draw_text(self.screen, self.fonts["small"], self.notice, (W // 2, 595), (250, 147, 146), center=True)
         self.draw_reset_confirm(mouse)
+        # [직접] 끝
+    # [AI: Claude] 시작 - 초기화 확인창·호감도 및 스토리 화면·엔딩 화면·메인 루프 구현 (화면 한글 문구는 직접 작성)
 
     def draw_reset_confirm(self, mouse):
         if not self.confirm_reset:

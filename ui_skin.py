@@ -80,11 +80,11 @@ PINK_BOTTOM = (232, 76, 140)
 BAR_EMPTY = (62, 64, 98)
 FACE_SIZE = 196
 
-
+# [직접] 시작 - 교수님 호감도 점수에 따른 표정 변화 구간 설정
 def affection_tier(value):
     return 0 if value < 25 else 1 if value < 50 else 2 if value < 75 else 3
-
-
+# [직접] 끝
+# [AI: Claude] 시작 - 교수님 표정 이미지 처리 및 공통 UI 요소 구현
 def circle_crop(surf, diameter):
     out = pygame.Surface((diameter, diameter), pygame.SRCALPHA)
     out.blit(pygame.transform.smoothscale(surf, (diameter, diameter)), (0, 0))
