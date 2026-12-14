@@ -33,7 +33,7 @@ SCENES = (
 # [직접] 끝
 
 
-# [AI: 도구명] 시작 - Week0 클래스: 대사 진행·타이핑 시간 계산·키/마우스 입력 처리
+# [AI: Claude] 시작 - Week0 클래스: 대사 진행·타이핑 시간 계산·키/마우스 입력 처리
 class Week0:
     def __init__(self, state, load_image, art_size, type_interval):
         self.state = state
